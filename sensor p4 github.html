@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>ESP32 MQTT Grupo 10</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+</head>
+<body>
+
+  <h1>Control ESP32 - Grupo 10</h1>
+
+  <h2>LED</h2>
+  <button onclick="encender()">Encender</button>
+  <button onclick="apagar()">Apagar</button>
+
+  <h2>Potenciómetro</h2>
+  <p id="pot">Valor: ---</p>
+
+  <h2>Sensor BMP280</h2>
+  <p id="temp">Temperatura: ---</p>
+  <p id="pres">Presión: ---</p>
+
+  <script>
+    // Conexión a broker público
+    const client = mqtt.connect("wss://test.mosquitto.org:8081");
+
+    client.on("connect", function () {
+      console.log("Conectado al broker MQTT");
+
+      // Suscribirse a tópicos
+      client.subscribe("grupo10/pot");
+      client.subscribe("grupo10/temp");
+      client.subscribe("grupo10/pres");
+    });
+
+    client.on("message", function (topic, message) {
+      let dato = message.toString();
+
+      if (topic === "grupo10/pot") {
+        document.getElementById("pot").innerHTML = "Valor: " + dato;
+      }
+
+      if (topic === "grupo10/temp") {
+        document.getElementById("temp").innerHTML = "Temperatura: " + dato + " °C";
+      }
+
+      if (topic === "grupo10/pres") {
+        document.getElementById("pres").innerHTML = "Presión: " + dato + " hPa";
+      }
+    });
+
+    function encender() {
+      client.publish("grupo10/led", "1");
+    }
+
+    function apagar() {
+      client.publish("grupo10/led", "0");
+    }
+  </script>
+
+</body>
+</html>
